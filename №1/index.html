@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Асинхронная загрузка</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .progress { height: 20px; background: #ddd; margin: 20px 0; }
+        .progress-bar { height: 100%; background: green; width: 0%; }
+        .images { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+        .images img { width: 200px; height: 150px; object-fit: cover; }
+    </style>
+</head>
+<body>
+    <h1>Загрузка изображений</h1>
+    
+    <div class="progress">
+        <div class="progress-bar" id="progress"></div>
+    </div>
+    <div id="status">Нажмите кнопку</div>
+    
+    <button onclick="loadImages()">Загрузить изображения</button>
+    
+    <div id="cats"></div>
+    <div id="dogs"></div>
+    
+    <script>
+        // 1. Функция для кошек
+        function loadCatImages() {
+            return new Promise(resolve => {
+                const time = 2000 + Math.random() * 3000;
+                
+                setTimeout(() => {
+                    const images = [
+                        'https://images.unsplash.com/photo-1514888286974-6d03bde4ba14?w=200&h=150&fit=crop',
+                        'https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?w=200&h=150&fit=crop'
+                    ];
+                    resolve({type: 'cats', images});
+                }, time);
+            });
+        }
+        
+        // 2. Функция для собак
+        function loadDogImages() {
+            return new Promise(resolve => {
+                const time = 2000 + Math.random() * 3000;
+                
+                setTimeout(() => {
+                    const images = [
+                        'https://images.unsplash.com/photo-1552053831-71594a27632d?w=200&h=150&fit=crop',
+                        'https://images.unsplash.com/photo-1583512603805-3cc6b41f3edb?w=200&h=150&fit=crop'
+                    ];
+                    resolve({type: 'dogs', images});
+                }, time);
+            });
+        }
+        
+        // 3. Progress bar
+        function updateProgress(percent) {
+            document.getElementById('progress').style.width = percent + '%';
+        }
+        
+        // 4. Основная функция
+        function loadImages() {
+            document.getElementById('status').textContent = 'Загрузка...';
+            updateProgress(0);
+            
+            // Запускаем обе загрузки
+            loadCatImages().then(result => {
+                document.getElementById('cats').innerHTML = 
+                    '<h3>Кошки:</h3>' + 
+                    result.images.map(url => `<img src="${url}">`).join('');
+                updateProgress(50);
+            });
+            
+            loadDogImages().then(result => {
+                document.getElementById('dogs').innerHTML = 
+                    '<h3>Собаки:</h3>' + 
+                    result.images.map(url => `<img src="${url}">`).join('');
+                updateProgress(100);
+                document.getElementById('status').textContent = 'Готово!';
+            });
+        }
+        
+        // Автозагрузка при открытии страницы
+        window.onload = function() {
+            setTimeout(loadImages, 500);
+        };
+    </script>
+</body>
+</html>

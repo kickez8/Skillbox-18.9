@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Последовательная загрузка изображений</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .progress-container {
+            margin: 25px 0;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 12px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+        
+        .timer {
+            text-align: right;
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .progress-label {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 25px 0;
+            font-size: 18px;
+            color: #555;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .images-section {
+            margin: 30px 0;
+            display: none;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .image-card {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .image-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .image-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .image-info {
+            padding: 10px;
+            background: #f8f9fa;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(90deg, #f8f9fa, #e9ecef);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .time-display {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .sequence-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .step {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+        }
+        
+        .step.active {
+            background: #667eea;
+        }
+        
+        .step.completed {
+            background: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Последовательная загрузка изображений</h1>
+        
+        <div class="sequence-indicator">
+            <div class="step" id="step1">1</div>
+            <div class="step" id="step2">2</div>
+        </div>
+        
+        <div class="status" id="statusMessage">
+            Нажмите "Начать загрузку" для запуска процесса
+        </div>
+        
+        <!-- Прогресс-бар для кошек -->
+        <div class="progress-section">
+            <div class="progress-info">
+                <div class="progress-label">Загрузка кошек:</div>
+                <div class="timer" id="catTimer">0.0с / 0.0с</div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="catProgress"></div>
+            </div>
+        </div>
+        
+        <!-- Прогресс-бар для собак -->
+        <div class="progress-section">
+            <div class="progress-info">
+                <div class="progress-label">Загрузка собак:</div>
+                <div class="timer" id="dogTimer">0.0с / 0.0с</div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="dogProgress"></div>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalTime">0.0с</div>
+                <div class="stat-label">Общее время</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="loadedCount">0</div>
+                <div class="stat-label">Загружено</div>
+            </div>
+        </div>
+        
+        <!-- Изображения кошек -->
+        <div class="images-section" id="catsSection">
+            <div class="section-title">
+                <span>🐱</span> Кошки
+            </div>
+            <div class="images-grid" id="catsContainer">
+                <!-- Изображения появятся здесь -->
+            </div>
+        </div>
+        
+        <!-- Изображения собак -->
+        <div class="images-section" id="dogsSection">
+            <div class="section-title">
+                <span>🐶</span> Собаки
+            </div>
+            <div class="images-grid" id="dogsContainer">
+                <!-- Изображения появятся здесь -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn">🚀 Начать загрузку</button>
+            <button id="resetBtn" disabled>🔄 Сбросить</button>
+        </div>
+        
+        <div class="time-display">
+            Каждая загрузка занимает случайное время от 2 до 5 секунд
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

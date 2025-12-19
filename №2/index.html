@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Анимация прогресс-бара</title>
+<style>
+  /* Стили для контейнера прогресс-бара */
+  #progress-bar-container {
+    width: 500px;
+    height: 20px;
+    background-color: #eee;
+    border: 1px solid #ccc;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  /* Стиль для прогресс-бара */
+  #progress-bar {
+    width: 100%;
+    height: 100%;
+    background-color: #76c7c0;
+    transform-origin: left;
+    transform: scaleX(0);
+    /* Transition будет управляться через JS */
+  }
+</style>
+</head>
+<body>
+
+<h2>Прогресс-Бар</h2>
+<div id="progress-bar-container">
+  <div id="progress-bar"></div>
+</div>
+
+<script>
+  // Функция анимации прогресс-бара
+  function progress(time) {
+    const progressBar = document.getElementById('progress-bar');
+
+    // Минимальное время 2 секунды
+    const duration = Math.max(time, 2) * 1000;
+
+    // Сбросить текущую анимацию
+    progressBar.style.transition = 'none';
+    progressBar.style.transform = 'scaleX(0)';
+
+    // Запустить плавное растяжение после следующего кадра
+    requestAnimationFrame(() => {
+      progressBar.style.transition = `transform ${duration}ms ease`;
+      progressBar.style.transform = 'scaleX(1)';
+    });
+  }
+
+  // Запуск анимации сразу при загрузке страницы
+  window.onload = () => {
+    progress(3); // например, растягивание за 3 секунды
+  };
+</script>
+
+</body>
+</html>
